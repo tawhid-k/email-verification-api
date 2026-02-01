@@ -47,7 +47,22 @@ class Config:
         "yahoo.com",
         "yahoo.co.uk",
         "ymail.com",
+        "ymail.com",
         "aol.com",
+    ]
+    
+    # Major MX providers (to identify Google/Microsoft/Zoho hosted domains)
+    MAJOR_MX_PROVIDERS: List[str] = [
+        "google.com",
+        "googlemail.com",
+        "outlook.com",
+        "hotmail.com",
+        "protection.outlook.com", # Microsoft 365
+        "yahoodns.net",
+        "zoho.com",
+        "zmweb.net", # Zoho
+        "protonmail.ch",
+        "proton.me",
     ]
     
     # SMTP safe defaults

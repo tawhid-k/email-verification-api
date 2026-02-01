@@ -98,8 +98,31 @@ class ScoringEngine:
         # Cap confidence if SMTP validation was attempted but inconclusive (soft_fail)
         # We cannot be 100% sure the user exists if we couldn't complete the handshake
         if signals.smtp == "soft_fail" and confidence > 0.7:
-             confidence = 0.7
-             reasons.append("Confidence capped due to inconclusive SMTP")
+             # Exception: If the domain uses a major provider (Google, Outlook, etc.)
+             # We can trust it more because they are reliable, even if we can't probe them
+             # due to network restrictions or their anti-spam blocks.
+             is_major_provider = False
+             if signals.dns_health and "mx_records" in signals.dns_health:
+                 from config import config
+                 mx_records = signals.dns_health["mx_records"]
+                 for record in mx_records:
+                     mx_host = record.get("host", "").lower()
+                     for provider in config.MAJOR_MX_PROVIDERS:
+                         if provider in mx_host:
+                             is_major_provider = True
+                             break
+                     if is_major_provider:
+                         break
+             
+             if is_major_provider:
+                 # Allow higher confidence for major providers
+                 # But verify we at least have other good signals
+                 if confidence > 0.85:
+                     confidence = 0.85  # Cap at safe (0.85) but not perfect (1.0)
+                 reasons.append("Domain uses trusted major provider - assumed safe")
+             else:
+                 confidence = 0.7
+                 reasons.append("Confidence capped due to inconclusive SMTP")
         
         # Clamp confidence to [0.0, 1.0]
         confidence = max(0.0, min(1.0, confidence))

@@ -41,6 +41,22 @@ class SMTPValidator:
         # Additional checks can be added here (rate limiting, IP reputation, etc.)
         return True
     
+    def is_major_provider_mx(self, mx_host: str) -> bool:
+        """
+        Check if MX host belongs to a major provider.
+        
+        Args:
+            mx_host: MX hostname
+            
+        Returns:
+            True if major provider, False otherwise
+        """
+        mx_lower = mx_host.lower()
+        for provider in config.MAJOR_MX_PROVIDERS:
+            if provider in mx_lower:
+                return True
+        return False
+    
     def validate_smtp(
         self,
         email: str,
